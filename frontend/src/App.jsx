@@ -174,18 +174,23 @@ const categories = [
 ];
 
 function App() {
-  const [backendStatus, setBackendStatus] = useState("Connecting...");
+  const demoMode = import.meta.env.VITE_DEMO_MODE === 'true';
+  const [backendStatus, setBackendStatus] = useState(
+    demoMode ? 'Demo mode - orders are not saved' : 'Connecting...'
+  );
 
-useEffect(() => {
-  fetch("http://127.0.0.1:5000/api/health")
-    .then((response) => response.json())
-    .then((data) => {
-      setBackendStatus(data.message);
-    })
-    .catch(() => {
-      setBackendStatus("Backend not connected");
-    });
-}, []);
+  useEffect(() => {
+    if (demoMode) return;
+
+    fetch("http://127.0.0.1:5000/api/health")
+      .then((response) => response.json())
+      .then((data) => {
+        setBackendStatus(data.message);
+      })
+      .catch(() => {
+        setBackendStatus("Backend not connected");
+      });
+  }, [demoMode]);
   // MAIN STATES
 
   const [cartItems, setCartItems] = useState([]);
